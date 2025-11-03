@@ -1,0 +1,42 @@
+# VITIMA
+services:
+  servidor:
+    # Constroi a imagem a partir do Dockerfile na pasta servidor-http
+    build: ./servidor-http
+    container_name: servidor_web
+    # Define o hostname do container para facilitar o acesso na rede Docker
+    hostname: servidor
+    ports:
+      - "8080:80" # Mapeia a porta 80 do container para a 8080 da máquina
+    networks:
+    # Conecta o container à rede privada 'rede_dos'
+      - rede_dos
+    deploy: 
+      resources:
+        limits:
+        # A 'vulnerabilidade' criada para o ataque consumir recursos
+          memory: 128M # Limite máximo (hard limit)
+
+# ATACANTE
+  atacante:
+    # Constroi a imagem a partir do Dockerfile na pasta ataque
+    build: ./ataque
+    container_name: container_ataque
+    hostname: atacante
+    networks:
+     # Conecta o container à rede privada 'rede_dos'
+      - rede_dos
+    # Garante que o container fique rodando para podermos entrar nele
+    stdin_open: true
+    tty: true
+    # Aumenta a capacidade de rede para o ataque ser mais eficaz
+    cap_add:
+      # Permissões necessarias para o hping3 funcionar corretamente
+      - NET_ADMIN
+      - NET_RAW
+
+# DEFINIÇÃO DA REDE VIRTUAL (VPC)
+networks:
+  rede_dos:
+    # Usa o driver de rede bridge padrão do Docker
+    driver: bridge
